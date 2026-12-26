@@ -1,0 +1,260 @@
+table FactAccounts
+	lineageTag: 66acb2fe-c063-52c0-ba2f-bbd17977b476
+
+	/// What stores paid the state.
+	measure Sales = SUM(FactSales[dollars])
+		formatString: \$#,0
+		displayFolder: Sales
+		lineageTag: 29fc11d7-81fd-5ffc-845b-746a336f1e2f
+
+	/// Last 12 months of data.
+	measure 'Sales 12M' = CALCULATE([Sales], DATESINPERIOD(DimMonth[Month], MAXX(ALL(DimMonth), DimMonth[Month]), -12, MONTH))
+		displayFolder: Sales
+		lineageTag: 6837d52f-8ffb-5fbc-bdbc-34a3b7e30114
+
+		formatStringDefinition = VAR v = ABS(SELECTEDMEASURE()) RETURN SWITCH(TRUE(), v >= 999999.5, "\$#\,###\,##0", v >= 999.5, "\$#\,##0", "\$0")
+
+	/// The 12 months before that.
+	measure 'Sales prior 12M' = CALCULATE([Sales], DATESINPERIOD(DimMonth[Month], EDATE(MAXX(ALL(DimMonth), DimMonth[Month]), -12), -12, MONTH))
+		displayFolder: Sales
+		lineageTag: afe5f792-8435-59fc-a04c-64e8d29731ca
+
+		formatStringDefinition = VAR v = ABS(SELECTEDMEASURE()) RETURN SWITCH(TRUE(), v >= 999999.5, "\$#\,###\,##0", v >= 999.5, "\$#\,##0", "\$0")
+
+	/// Change in 12-month sales.
+	measure 'Vs year before' = IF([Sales prior 12M] > 0, ROUND(DIVIDE([Sales 12M], [Sales prior 12M]) - 1, 2))
+		formatString: ▲ 0%;▼ 0%;0%
+		displayFolder: Sales
+		lineageTag: c4e18fdc-fdd3-54ca-807a-ef24cd04edb5
+
+	/// Sales in the same month a year earlier.
+	measure 'Year before' = VAR m = EDATE(MAX(DimMonth[Month]), -12) RETURN CALCULATE([Sales], FILTER(ALL(DimMonth), DimMonth[Month] = m))
+		formatString: \$#,0
+		displayFolder: Sales
+		lineageTag: 3c670c3a-fb9f-54ed-bf3b-ca96f96718a5
+
+	/// Share of 12-month sales from the largest 10% of accounts.
+	measure 'Top 10% share' = VAR t = FILTER(ADDCOLUMNS(SUMMARIZE(FactSales, FactSales[brand], FactSales[store_id]), "@s", [Sales 12M]), [@s] > 0) VAR k = ROUNDUP(COUNTROWS(t) * 0.1, 0) RETURN DIVIDE(SUMX(TOPN(k, t, [@s], DESC, FactSales[store_id], ASC, FactSales[brand], ASC), [@s]), SUMX(t, [@s]))
+		formatString: 0%
+		displayFolder: Sales
+		lineageTag: e3aeb421-40f5-59f6-8646-bd5ac16f0bfc
+
+	/// One store buying one brand.
+	measure Accounts = COUNTROWS(FactAccounts) + 0
+		formatString: #,0
+		displayFolder: Accounts
+		lineageTag: 7a5fd699-231c-5804-937e-5a067203bd11
+
+	measure 'Active accounts' = CALCULATE(COUNTROWS(FactAccounts), KEEPFILTERS(FactAccounts[Status] = "Active")) + 0
+		formatString: #,0
+		displayFolder: Accounts
+		lineageTag: 0a2b7121-e76e-5b2d-af16-46a2b5c4cd21
+
+	measure 'Overdue accounts' = CALCULATE(COUNTROWS(FactAccounts), KEEPFILTERS(FactAccounts[Status] = "Overdue")) + 0
+		formatString: #,0
+		displayFolder: Accounts
+		lineageTag: 52ad797a-3d84-5894-b252-41f47fc38d52
+
+	measure 'Lapsed accounts' = CALCULATE(COUNTROWS(FactAccounts), KEEPFILTERS(FactAccounts[Status] = "Lapsed")) + 0
+		formatString: #,0
+		displayFolder: Accounts
+		lineageTag: 2c0bcf34-d5cd-51f1-9c68-1eb4f07a99ff
+
+	/// Overdue accounts within four weeks of their warning point.
+	measure 'Lapsing soon' = CALCULATE([Overdue accounts], KEEPFILTERS(FactAccounts[Weeks until lapsed] <= 4)) + 0
+		formatString: #,0
+		displayFolder: Accounts
+		lineageTag: a9717faa-a5e0-54df-83fe-3dd5d093dfe1
+
+	/// Sales in the year up to each account's last order.
+	measure 'Yearly sales total' = SUM(FactAccounts[Yearly sales])
+		displayFolder: Accounts
+		lineageTag: 6d64a055-3b40-558a-b438-32644e0faef0
+
+		formatStringDefinition = VAR v = ABS(SELECTEDMEASURE()) RETURN SWITCH(TRUE(), v >= 999999.5, "\$#\,###\,##0", v >= 999.5, "\$#\,##0", "\$0")
+
+	/// Sales in the year up to each overdue account's last order.
+	measure 'Overdue yearly sales' = CALCULATE([Yearly sales total], KEEPFILTERS(FactAccounts[Status] = "Overdue")) + 0
+		displayFolder: Accounts
+		lineageTag: 51c67051-f3ae-54cc-b663-7d283a1eabac
+
+		formatStringDefinition = VAR v = ABS(SELECTEDMEASURE()) RETURN SWITCH(TRUE(), v >= 999999.5, "\$#\,###\,##0", v >= 999.5, "\$#\,##0", "\$0")
+
+	/// Brands with an order in the last 12 months.
+	measure 'Brands bought' = CALCULATE(DISTINCTCOUNT(FactSales[brand]), FILTER(ALL(DimMonth), DimMonth[Month] > EDATE(MAXX(ALL(DimMonth), DimMonth[Month]), -12))) + 0
+		formatString: #,0
+		displayFolder: Accounts
+		lineageTag: 19bda7ed-ca5f-5b57-8295-b2ae4b376594
+
+	/// Chance of an order in the next 26 weeks.
+	measure 'Return chance' = AVERAGE(ReturnCurve[Chance of return])
+		formatString: 0%
+		displayFolder: Warning points
+		lineageTag: 59d1506e-7a68-5f9b-a514-51589f067ca0
+
+	/// Weeks of silence after which a return is less likely than not.
+	measure 'Warning week' = MAX(WarningPoints[Warning point (weeks)])
+		formatString: 0
+		displayFolder: Warning points
+		lineageTag: eb710024-524d-57db-ad9a-56d8e5caad1b
+
+	measure Headline = VAR n = [Overdue accounts] RETURN IF(n = 0, "No accounts are overdue.", FORMAT(n, "#,0") & IF(n = 1, " account is", " accounts are") & " overdue. Together they bought " & FORMAT([Overdue yearly sales], "\$#,0") & " in the year up to their last order.")
+		displayFolder: Text
+		isHidden
+		lineageTag: d47346c5-7944-58a1-8257-bcc094a88102
+
+	measure 'Note sales' = VAR c = [Vs year before] RETURN IF(ISBLANK(c), "No full year before", FORMAT(c, "▲ 0%;▼ 0%;0%") & " vs year before")
+		displayFolder: Text
+		isHidden
+		lineageTag: a38b6026-69d0-5b09-b146-25e2090258bf
+
+	measure 'Note active' = FORMAT(DIVIDE([Active accounts], [Accounts], 0), "0%") & " of all accounts"
+		displayFolder: Text
+		isHidden
+		lineageTag: ee61f02a-dcde-5022-9108-658b0d2a16bd
+
+	measure 'Note overdue' = FORMAT(DIVIDE([Overdue accounts], [Accounts], 0), "0%") & " of all accounts"
+		displayFolder: Text
+		isHidden
+		lineageTag: 1c5a1c38-42a0-57c2-a661-33fb4a207337
+
+	measure 'Note overdue sales' = FORMAT(DIVIDE([Overdue yearly sales], [Overdue accounts], 0), "\$#,0") & " per account"
+		displayFolder: Text
+		isHidden
+		lineageTag: ef6354c3-193e-528e-9211-a1a28bd7036e
+
+	measure 'Note top' = "of 12-month sales"
+		displayFolder: Text
+		isHidden
+		lineageTag: 4ae518a7-67e1-5eb2-a946-18e98b902f4b
+
+	measure 'Note lapsing' = "4 weeks or less to go"
+		displayFolder: Text
+		isHidden
+		lineageTag: a018a834-12dc-594c-9988-37e10bb1245d
+
+	measure 'Note brands' = "in the last 12 months"
+		displayFolder: Text
+		isHidden
+		lineageTag: 5834a1ec-cbaf-5ec2-ac7c-6799f86c55d1
+
+	measure 'Change color' = SWITCH(SIGN([Vs year before]), -1, "#A32021", 1, "#006C10", "#5B6470")
+		displayFolder: Text
+		isHidden
+		lineageTag: 568d203b-2bd5-5b5d-be06-908a3c9ea9d9
+
+	measure 'Weeks fill' = VAR w = MIN(FactAccounts[Weeks until lapsed]) RETURN SWITCH(TRUE(), ISBLANK(w), "#FFFFFF", w <= 4, "#FBE1E1", w <= 8, "#FFF0CC", "#FFFFFF")
+		displayFolder: Text
+		isHidden
+		lineageTag: 5540c1f8-0733-56ee-ade1-13ef07de2840
+
+	measure 'Weeks ink' = VAR w = MIN(FactAccounts[Weeks until lapsed]) RETURN SWITCH(TRUE(), ISBLANK(w), "#191919", w <= 4, "#A32021", w <= 8, "#7A5200", "#191919")
+		displayFolder: Text
+		isHidden
+		lineageTag: 3966d0d3-c24f-5efe-a24f-b2a73a4a1141
+
+	measure 'Status fill' = SWITCH(SELECTEDVALUE(FactAccounts[Status]), "Active", "#DFF5E3", "Overdue", "#FFF0CC", "Lapsed", "#FBE1E1", "One-time buyer", "#EAEDF1", "#EAEDF1")
+		displayFolder: Text
+		isHidden
+		lineageTag: 1448ee26-9eda-5cc9-8b0f-6b17354046d3
+
+	measure 'Status ink' = SWITCH(SELECTEDVALUE(FactAccounts[Status]), "Active", "#006C10", "Overdue", "#7A5200", "Lapsed", "#A32021", "One-time buyer", "#475467", "#475467")
+		displayFolder: Text
+		isHidden
+		lineageTag: 0b3ad258-4cb0-51f3-bdf8-d0a8d8c590da
+
+	column brand
+		dataType: string
+		isHidden
+		lineageTag: b6a405f3-e472-5983-8635-b608a683c535
+		summarizeBy: none
+		sourceColumn: brand
+
+	column store_id
+		dataType: string
+		isHidden
+		lineageTag: c2d26474-cfcd-59cb-8c83-a14de869b6dc
+		summarizeBy: none
+		sourceColumn: store_id
+
+	column Status
+		dataType: string
+		lineageTag: caee19a1-fbbd-50eb-b2a9-b9853f0c1d96
+		summarizeBy: none
+		sourceColumn: Status
+
+	column 'Usual pace'
+		dataType: string
+		lineageTag: 18b6909b-57c1-53f1-9b73-144531c42d56
+		summarizeBy: none
+		sourceColumn: Usual pace
+
+	column Orders
+		dataType: int64
+		lineageTag: 2e2eec9a-8145-5357-ba8c-bee0685eeeab
+		summarizeBy: none
+		sourceColumn: Orders
+
+	column 'Yearly sales'
+		dataType: double
+		formatString: \$#,0
+		lineageTag: 03256c59-c889-5faa-8d66-c209d06c1fc5
+		summarizeBy: none
+		sourceColumn: Yearly sales
+
+	column 'Weeks silent'
+		dataType: int64
+		lineageTag: 8e9c909f-4901-52b3-a2e5-3a82248102a2
+		summarizeBy: none
+		sourceColumn: Weeks silent
+
+	column 'Pace days'
+		dataType: double
+		formatString: 0
+		lineageTag: 950d8517-d1c4-5f01-a26e-f81891da5da0
+		summarizeBy: none
+		sourceColumn: Pace days
+
+	column 'Lapse week'
+		dataType: double
+		lineageTag: 14985f75-58cb-52f3-a910-2d2a33a976f0
+		summarizeBy: none
+		sourceColumn: Lapse week
+
+	column 'Chance of return'
+		dataType: double
+		formatString: 0%
+		lineageTag: 5171ee1a-dbb3-570e-a865-4c845b889748
+		summarizeBy: none
+		sourceColumn: Chance of return
+
+	column 'Call rank'
+		dataType: double
+		lineageTag: 3f2f21a4-f806-5392-9614-9b64876f5efe
+		summarizeBy: none
+		sourceColumn: Call rank
+
+	column 'Last order'
+		dataType: dateTime
+		formatString: mmm d, yyyy
+		lineageTag: 4dfea923-0d99-59c2-adc4-bb563faf43aa
+		summarizeBy: none
+		sourceColumn: Last order
+
+	column 'Weeks until lapsed'
+		dataType: int64
+		formatString: 0
+		lineageTag: c85b6dd6-74ce-50ce-b93d-ae7abffbb397
+		summarizeBy: none
+		sourceColumn: Weeks until lapsed
+
+	partition FactAccounts = m
+		mode: import
+		source =
+				let
+				  Source = Parquet.Document(File.Contents(DataFolder & "\FactAccounts.parquet")),
+				  Typed = Table.TransformColumnTypes(Source, {{"brand", type text}, {"store_id", type text}, {"status", type text}, {"group", type text}, {"orders", Int64.Type}, {"yearly", type number}, {"silent_weeks", Int64.Type}, {"pace_days", type number}, {"lapse_week", type number}, {"chance", type number}, {"call_rank", type number}, {"last_order", type date}, {"weeks_left", Int64.Type}}),
+				  Renamed = Table.RenameColumns(Typed, {{"status", "Status"}, {"group", "Usual pace"}, {"orders", "Orders"}, {"yearly", "Yearly sales"}, {"silent_weeks", "Weeks silent"}, {"pace_days", "Pace days"}, {"lapse_week", "Lapse week"}, {"chance", "Chance of return"}, {"call_rank", "Call rank"}, {"last_order", "Last order"}, {"weeks_left", "Weeks until lapsed"}})
+				in
+				  Renamed
+

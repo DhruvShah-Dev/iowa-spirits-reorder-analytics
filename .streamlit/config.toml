@@ -1,0 +1,16 @@
+[theme]
+base = "light"
+primaryColor = "#257DE0"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F6FA"
+textColor = "#191919"
+borderColor = "#E3E8EF"
+font = "'Segoe UI', system-ui, sans-serif"
+baseRadius = "4px"
+dataframeHeaderBackgroundColor = "#EAF1FB"
+
+[client]
+toolbarMode = "viewer"
+
+[browser]
+gatherUsageStats = false

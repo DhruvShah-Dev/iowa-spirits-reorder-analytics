@@ -1,0 +1,39 @@
+table ReturnCurve
+	lineageTag: 1a366aac-615d-57e1-b0d2-f0c26e4562a5
+
+	column 'Usual pace'
+		dataType: string
+		lineageTag: 89ae878b-0fdd-5e64-9b03-28d22bbe8030
+		summarizeBy: none
+		sourceColumn: Usual pace
+
+	column Week
+		dataType: int64
+		lineageTag: 8b3c83c4-3bb8-5ecb-bc0f-b4815b629da5
+		summarizeBy: none
+		sourceColumn: Week
+
+	column 'Chance of return'
+		dataType: double
+		formatString: 0%
+		lineageTag: 58dd48d0-7e25-5e8b-811c-f05d7e07e3e2
+		summarizeBy: none
+		sourceColumn: Chance of return
+
+	column n
+		dataType: int64
+		isHidden
+		lineageTag: af49266d-70c1-5f6c-85cd-cbfd69637d17
+		summarizeBy: none
+		sourceColumn: n
+
+	partition ReturnCurve = m
+		mode: import
+		source =
+				let
+				  Source = Parquet.Document(File.Contents(DataFolder & "\ReturnCurve.parquet")),
+				  Typed = Table.TransformColumnTypes(Source, {{"group", type text}, {"week", Int64.Type}, {"chance", type number}, {"n", Int64.Type}}),
+				  Renamed = Table.RenameColumns(Typed, {{"group", "Usual pace"}, {"week", "Week"}, {"chance", "Chance of return"}})
+				in
+				  Renamed
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Reorder_Call_List"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "ecfc74e9-9718-5987-8859-dc64cda3036c"
+  }
+}

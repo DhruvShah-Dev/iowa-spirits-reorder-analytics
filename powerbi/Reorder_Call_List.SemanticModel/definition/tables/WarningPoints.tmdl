@@ -1,0 +1,33 @@
+table WarningPoints
+	lineageTag: 01cb893f-8798-5891-8142-b130d187f710
+
+	column 'Usual pace'
+		dataType: string
+		lineageTag: baa12685-9919-5459-82f5-112f0cba5de3
+		summarizeBy: none
+		sourceColumn: Usual pace
+		sortByColumn: sort
+
+	column sort
+		dataType: int64
+		isHidden
+		lineageTag: e8656339-43ee-56b4-801a-8884dd92006b
+		summarizeBy: none
+		sourceColumn: sort
+
+	column 'Warning point (weeks)'
+		dataType: int64
+		lineageTag: b6458045-db4d-56f0-9d46-085e13f01f11
+		summarizeBy: none
+		sourceColumn: Warning point (weeks)
+
+	partition WarningPoints = m
+		mode: import
+		source =
+				let
+				  Source = Parquet.Document(File.Contents(DataFolder & "\WarningPoints.parquet")),
+				  Typed = Table.TransformColumnTypes(Source, {{"group", type text}, {"sort", Int64.Type}, {"warning_week", Int64.Type}}),
+				  Renamed = Table.RenameColumns(Typed, {{"group", "Usual pace"}, {"warning_week", "Warning point (weeks)"}})
+				in
+				  Renamed
+

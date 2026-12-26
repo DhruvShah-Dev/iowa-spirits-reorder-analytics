@@ -1,0 +1,39 @@
+{
+  "as_of": "2026-11-30",
+  "brands": 52,
+  "accounts": 37001,
+  "stores": 2473,
+  "orders": 804448,
+  "revenue_12m": 30278916.720000003,
+  "top10_median": 0.5544475876646806,
+  "top10_min": 0.3562787825106748,
+  "top10_max": 0.8638483457221285,
+  "status": {
+    "Active": {
+      "accounts": 14738,
+      "yearly": 28013400.72
+    },
+    "Lapsed": {
+      "accounts": 9629,
+      "yearly": 4048453.2399999998
+    },
+    "One-time buyer": {
+      "accounts": 5264,
+      "yearly": 694739.25
+    },
+    "Overdue": {
+      "accounts": 2623,
+      "yearly": 2733813.78
+    },
+    "Store stopped buying": {
+      "accounts": 4747,
+      "yearly": 4098074.09
+    }
+  },
+  "calibration_gap": 0.039140456449943836,
+  "within_brand_fast_wins": {
+    "wins": 27,
+    "brands": 37
+  },
+  "second_order_accounts": 9134
+}

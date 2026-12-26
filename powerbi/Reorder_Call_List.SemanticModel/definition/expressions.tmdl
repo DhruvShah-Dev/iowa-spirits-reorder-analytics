@@ -1,0 +1,4 @@
+expression DataFolder = "D:\Data Analyst\iowa-spirits-reorder\data\processed\model" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 6af9357d-8452-5e24-9477-833086d518e4
+
+	annotation PBI_ResultType = Text

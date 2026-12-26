@@ -1,0 +1,6 @@
+* text=auto
+*.parquet binary
+*.xlsx binary
+*.png binary
+reports/*.html linguist-generated
+docs/*.html linguist-generated

@@ -1,0 +1,31 @@
+table DimBrand
+	lineageTag: 74447a6d-67f7-5970-9c52-c6adeb4f61db
+
+	column Brand
+		dataType: string
+		lineageTag: 1586e56a-8ffc-5d60-b6dc-1b4835a878c9
+		summarizeBy: none
+		sourceColumn: Brand
+
+	column Owner
+		dataType: string
+		lineageTag: e51b57af-90f8-5129-86e8-cab08d8fddd0
+		summarizeBy: none
+		sourceColumn: Owner
+
+	column Ownership
+		dataType: string
+		lineageTag: ab8a28aa-5d0a-5741-bf69-5026d05db3e6
+		summarizeBy: none
+		sourceColumn: Ownership
+
+	partition DimBrand = m
+		mode: import
+		source =
+				let
+				  Source = Parquet.Document(File.Contents(DataFolder & "\DimBrand.parquet")),
+				  Typed = Table.TransformColumnTypes(Source, {{"brand", type text}, {"owner", type text}, {"ownership_check", type text}}),
+				  Renamed = Table.RenameColumns(Typed, {{"brand", "Brand"}, {"owner", "Owner"}, {"ownership_check", "Ownership"}})
+				in
+				  Renamed
+

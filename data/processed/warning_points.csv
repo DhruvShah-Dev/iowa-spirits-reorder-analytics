@@ -1,0 +1,8 @@
+group,lapse_week,later_data_week,all_data_week,chance_early,chance_later,n_later
+1 order,,,,,,
+2-3 orders,13.0,10.0,11.0,0.4839,0.4454,2519.0
+Weekly,17.0,14.0,16.0,0.4662,0.38,150.0
+Every 2 weeks,20.0,22.0,21.0,0.4876,0.5266,488.0
+Monthly,23.0,24.0,24.0,0.4918,0.506,1000.0
+Every 1-2 months,28.0,28.0,28.0,0.4823,0.4985,1689.0
+Slower,31.0,25.0,28.0,0.4898,0.4518,3247.0

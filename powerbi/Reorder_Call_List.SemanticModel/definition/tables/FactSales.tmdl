@@ -1,0 +1,49 @@
+table FactSales
+	lineageTag: bcf1b063-fb9f-5458-a93c-6be623d7d732
+
+	column brand
+		dataType: string
+		isHidden
+		lineageTag: cc0ccd75-e58c-5ae6-b60d-620f0b55fe4b
+		summarizeBy: none
+		sourceColumn: brand
+
+	column store_id
+		dataType: string
+		isHidden
+		lineageTag: 7e170da1-5177-53b3-a2d3-5ddb05d8cbf5
+		summarizeBy: none
+		sourceColumn: store_id
+
+	column month
+		dataType: dateTime
+		isHidden
+		formatString: mmm yy
+		lineageTag: d936841f-f299-50e6-a1f2-ed03f6fba798
+		summarizeBy: none
+		sourceColumn: month
+
+	column dollars
+		dataType: double
+		isHidden
+		lineageTag: f2b7a4ed-42d5-56a9-a7c0-83ac626003c1
+		summarizeBy: none
+		sourceColumn: dollars
+
+	column orders
+		dataType: int64
+		isHidden
+		lineageTag: 5e719531-b409-595f-a9c6-1df60f51d25b
+		summarizeBy: none
+		sourceColumn: orders
+
+	partition FactSales = m
+		mode: import
+		source =
+				let
+				  Source = Parquet.Document(File.Contents(DataFolder & "\FactSales.parquet")),
+				  Typed = Table.TransformColumnTypes(Source, {{"brand", type text}, {"store_id", type text}, {"month", type date}, {"dollars", type number}, {"orders", Int64.Type}}),
+				  Renamed = Table.RenameColumns(Typed, {})
+				in
+				  Renamed
+

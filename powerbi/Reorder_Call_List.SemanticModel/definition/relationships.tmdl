@@ -1,0 +1,19 @@
+relationship cc0ccd75-e58c-5ae6-b60d-620f0b55fe4b
+	fromColumn: FactSales.brand
+	toColumn: DimBrand.Brand
+
+relationship 7e170da1-5177-53b3-a2d3-5ddb05d8cbf5
+	fromColumn: FactSales.store_id
+	toColumn: DimStore.store_id
+
+relationship d936841f-f299-50e6-a1f2-ed03f6fba798
+	fromColumn: FactSales.month
+	toColumn: DimMonth.Month
+
+relationship b6a405f3-e472-5983-8635-b608a683c535
+	fromColumn: FactAccounts.brand
+	toColumn: DimBrand.Brand
+
+relationship c2d26474-cfcd-59cb-8c83-a14de869b6dc
+	fromColumn: FactAccounts.store_id
+	toColumn: DimStore.store_id

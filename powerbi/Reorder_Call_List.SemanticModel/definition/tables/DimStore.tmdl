@@ -1,0 +1,38 @@
+table DimStore
+	lineageTag: 60399ca2-4a7e-548a-9afb-d144dc537446
+
+	column store_id
+		dataType: string
+		isHidden
+		lineageTag: a3354157-9b59-5005-879d-35e9b7e24e53
+		summarizeBy: none
+		sourceColumn: store_id
+
+	column Store
+		dataType: string
+		lineageTag: 617e8158-704c-5a17-9614-32e6a9a11b50
+		summarizeBy: none
+		sourceColumn: Store
+
+	column City
+		dataType: string
+		lineageTag: 2f830459-af5f-5176-a982-d6f7cb6b1eed
+		summarizeBy: none
+		sourceColumn: City
+
+	column County
+		dataType: string
+		lineageTag: d1583399-4d17-5437-a1de-f2d27b1cd6a6
+		summarizeBy: none
+		sourceColumn: County
+
+	partition DimStore = m
+		mode: import
+		source =
+				let
+				  Source = Parquet.Document(File.Contents(DataFolder & "\DimStore.parquet")),
+				  Typed = Table.TransformColumnTypes(Source, {{"store_id", type text}, {"store_name", type text}, {"city", type text}, {"county", type text}}),
+				  Renamed = Table.RenameColumns(Typed, {{"store_name", "Store"}, {"city", "City"}, {"county", "County"}})
+				in
+				  Renamed
+
